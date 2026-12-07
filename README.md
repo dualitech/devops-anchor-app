@@ -21,6 +21,8 @@ Você constrói, aula a aula, uma API de pagamentos em Go e leva o mesmo código
    scripts/setup/install-tools.sh             # instala, perguntando antes
    ```
    O script mantém o que já estiver instalado numa versão aceita, confere os checksums e assinaturas publicados e segue a documentação oficial de cada ferramenta. Alguns passos pedem a sua senha (`sudo`).
+
+   **Prefere fazer à mão?** O [guia de instalação](docs/instalacao-manual.md) explica cada passo e traz os comandos prontos para copiar, inclusive a preparação do WSL2 no Windows. Ele instala as mesmas versões do script. O PDF do guia está no material de apoio da Aula 0.1 e nas [releases](https://github.com/dualitech/devops-anchor-app/releases).
 4. **Confira o ambiente:**
    ```bash
    make doctor

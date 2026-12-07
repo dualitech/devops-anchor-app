@@ -53,11 +53,16 @@ else
   RAM_GB=0
 fi
 ORIGEM_RAM="memória total"
-[ "$WSL" = 1 ] && ORIGEM_RAM="memória do WSL (definida no .wslconfig)"
-if [ "$RAM_GB" -lt "$RAM_MIN_GB" ]; then
-  falha "$ORIGEM_RAM: ${RAM_GB} GB. O mínimo do curso é ${RAM_MIN_GB} GB."
-elif [ "$RAM_GB" -lt "$RAM_RECOMENDADA_GB" ]; then
-  aviso "$ORIGEM_RAM: ${RAM_GB} GB. Funciona com as configurações do Módulo 00; o recomendado é ${RAM_RECOMENDADA_GB} GB."
+MIN="$RAM_MIN_GB"; REC="$RAM_RECOMENDADA_GB"
+if [ "$WSL" = 1 ]; then
+  # O WSL enxerga só a parte da memória do Windows que lhe cabe (50% por padrão, ou o .wslconfig).
+  ORIGEM_RAM="memória do WSL"
+  MIN="$WSL_RAM_MIN_GB"; REC="$WSL_RAM_RECOMENDADA_GB"
+fi
+if [ "$RAM_GB" -lt "$MIN" ]; then
+  falha "$ORIGEM_RAM: ${RAM_GB} GB. O mínimo do curso é ${MIN} GB."
+elif [ "$RAM_GB" -lt "$REC" ]; then
+  aviso "$ORIGEM_RAM: ${RAM_GB} GB. Funciona com as configurações do Módulo 00; o recomendado é ${REC} GB."
 else
   ok "$ORIGEM_RAM: ${RAM_GB} GB"
 fi
