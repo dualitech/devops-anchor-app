@@ -1,0 +1,23 @@
+# Estado local do AWS Emulator (make emu-up)
+.emulator/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+# Segredos e configurações locais
+.env
+.env.*
+*.pem
+*.key
+
+# Go
+/bin/
+/dist/
+coverage.out
+
+# Sistema
+.DS_Store
