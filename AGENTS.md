@@ -19,6 +19,7 @@ Se o aluno pedir ajuda durante a fase Terminal, explique o conceito e aponte a d
 
 ## Comandos
 
+- `scripts/setup/install-tools.sh`: instala as ferramentas do curso. Usa `sudo`; rode só se o aluno pedir.
 - `make doctor`: confere o ambiente. Só lê, pode rodar sempre.
 - `make emu-up`, `make emu-down`, `make emu-status`: controlam o AWS Emulator local.
 - `eval "$(make -s emu-env)"`: aponta a AWS CLI e o Terraform do terminal para o emulador.

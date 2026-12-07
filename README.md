@@ -15,7 +15,13 @@ Você constrói, aula a aula, uma API de pagamentos em Go e leva o mesmo código
    git clone git@github.com:<seu-usuario>/devops-anchor-app.git ~/devops-anchor-app
    cd ~/devops-anchor-app
    ```
-3. **Confira o ambiente:**
+3. **Instale as ferramentas** (Ubuntu ou Debian, inclusive no WSL2, e macOS com Homebrew):
+   ```bash
+   scripts/setup/install-tools.sh --dry-run   # mostra o que seria feito
+   scripts/setup/install-tools.sh             # instala, perguntando antes
+   ```
+   O script mantém o que já estiver instalado numa versão aceita, confere os checksums e assinaturas publicados e segue a documentação oficial de cada ferramenta. Alguns passos pedem a sua senha (`sudo`).
+4. **Confira o ambiente:**
    ```bash
    make doctor
    ```
@@ -35,7 +41,7 @@ Rode `make` para ver a lista.
 | `make local-up` / `make local-down` | Sobe e derruba o ambiente local | Você cria no Módulo 03 |
 | `make aws-up` / `make aws-destroy` | Cria e destrói a infraestrutura na AWS real | Você cria na Aula 4.2 |
 
-As versões mínimas que o `make doctor` confere ficam em [`versions.env`](versions.env).
+As versões mínimas que o `make doctor` confere e as versões que o script de instalação usa ficam em [`versions.env`](versions.env).
 
 ## Docker sem sudo
 
