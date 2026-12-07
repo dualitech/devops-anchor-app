@@ -25,7 +25,7 @@ Se o aluno pedir ajuda durante a fase Terminal, explique o conceito e aponte a d
 - `eval "$(make -s emu-env)"`: aponta a AWS CLI e o Terraform do terminal para o emulador.
 - `make check-bill`, `make local-up`, `make local-down`, `make aws-up` e `make aws-destroy` são criados pelo aluno durante o curso.
 
-Versões mínimas das ferramentas: `versions.env`.
+Versões mínimas das ferramentas: `versions.env`. Guia manual de instalação: `docs/instalacao-manual.md` (mesmas versões; `make check-docs` confere).
 
 ## Regras para o agente
 
