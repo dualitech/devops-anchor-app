@@ -101,10 +101,10 @@ fi
 # ================================================================ Linux (Ubuntu/Debian, inclusive WSL)
 
 linux_base() {
-  etapa "Pacotes básicos (git, make, curl, jq, unzip, gnupg)"
+  etapa "Pacotes básicos (git, make, curl, jq, unzip, gnupg, ssh)"
   run "${SUDO[@]}" apt-get update -q
   run "${SUDO[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y -q \
-    ca-certificates curl gnupg unzip git make jq
+    ca-certificates curl gnupg unzip git make jq openssh-client
   ok "pacotes básicos"
 }
 

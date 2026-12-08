@@ -163,6 +163,15 @@ if tem git; then
   else
     falha "Configure o autor dos commits: git config --global user.name \"Seu Nome\" e git config --global user.email \"voce@exemplo.com\""
   fi
+  # Só confere se há uma chave: testar o acesso ao GitHub depende de rede e da senha da chave.
+  if ls "$HOME"/.ssh/id_*.pub >/dev/null 2>&1; then
+    ok "Chave SSH encontrada em ~/.ssh (teste o acesso com: ssh -T git@github.com)"
+  else
+    aviso "Nenhuma chave SSH em ~/.ssh. Crie e cadastre no GitHub: seção 6.2 do guia de instalação."
+  fi
+  case "$(git remote get-url origin 2>/dev/null || true)" in
+    https://*) aviso "O projeto foi clonado por HTTPS. Para usar SSH: git remote set-url origin git@github.com:<seu-usuario>/devops-anchor-app.git" ;;
+  esac
 fi
 
 # ---------------------------------------------------------------- resumo
