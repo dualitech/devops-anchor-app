@@ -70,6 +70,11 @@ fi
 LIVRE="$(df -Ph "$RAIZ" | awk 'NR==2 {print $4}')"
 ok "Espaço livre no disco do projeto: $LIVRE"
 
+case "$RAIZ" in
+  "$HOME"/*) ;;
+  *) aviso "O projeto está em $RAIZ, fora da sua pasta pessoal. Mova-o para ~/devops-anchor-app (veja \"Clonei o projeto no lugar errado\" no guia de instalação)." ;;
+esac
+
 if [ "$WSL" = 1 ]; then
   case "$RAIZ" in
     /mnt/*) aviso "O projeto está em $RAIZ, no disco do Windows. Mova-o para o Linux (ex.: ~/devops-anchor-app): o acesso a /mnt/ é bem mais lento." ;;

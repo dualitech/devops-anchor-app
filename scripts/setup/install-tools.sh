@@ -165,7 +165,7 @@ EOF
 
   # O serviço do Docker depende do systemd. No WSL, ele precisa estar ligado.
   if [ "$WSL" = 1 ] && [ "$(ps -p 1 -o comm= 2>/dev/null)" != "systemd" ]; then
-    aviso "O systemd não está ligado no WSL, e o Docker não sobe sem ele. Em /etc/wsl.conf, adicione [boot] e systemd=true; depois rode 'wsl --shutdown' no PowerShell e abra o terminal de novo."
+    aviso "O systemd não está ligado no WSL, e o Docker não sobe sem ele. Siga a seção 3.3 do guia (docs/instalacao-manual.md), que liga o systemd sem duplicar o /etc/wsl.conf; depois rode 'wsl --shutdown' no PowerShell e abra o terminal de novo."
   fi
 
   # Docker sem sudo: https://docs.docker.com/engine/install/linux-postinstall/

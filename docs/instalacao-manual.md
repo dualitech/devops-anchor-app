@@ -4,7 +4,7 @@
 
 Este guia é a alternativa manual ao script `scripts/setup/install-tools.sh`. Os dois instalam as mesmas ferramentas, nas mesmas versões, e chegam ao mesmo resultado. Use o guia se quiser entender e executar cada passo; use o script se preferir automatizar.
 
-Cada comando fica num bloco próprio, pronto para copiar e colar no terminal. Copie o bloco inteiro, cole e tecle Enter. Os textos entre `<` e `>`, como `<seu-usuario>`, você troca pelos seus dados.
+Cada comando fica num bloco próprio, pronto para copiar e colar no terminal. Copie o bloco inteiro, cole e tecle Enter. Os textos entre `<` e `>`, como `<seu-usuario>`, você troca pelos seus dados: eles sempre ficam num bloco curto, separado dos demais, para que você edite só ali.
 
 ---
 
@@ -110,25 +110,19 @@ Espere uns 8 segundos e abra o Ubuntu de novo.
 
 ### 3.3 Ligar o systemd
 
-O Docker Engine precisa do systemd. O Ubuntu instalado pelo `wsl --install` já vem com ele ligado. Confira no terminal do Ubuntu:
+O Docker Engine precisa do systemd. O Ubuntu instalado pelo `wsl --install` já vem com ele ligado; outras distribuições, como o Debian, não. O bloco abaixo confere e só liga o systemd se ele estiver desligado, então pode ser rodado em qualquer caso e mais de uma vez:
 
 ```bash
-ps -p 1 -o comm=
+if [ "$(ps -p 1 -o comm=)" = systemd ]; then
+  echo "OK: o systemd já está ligado. Siga para a seção 3.4."
+else
+  grep -qs '^systemd=true' /etc/wsl.conf \
+    || printf '\n[boot]\nsystemd=true\n' | sudo tee -a /etc/wsl.conf
+  echo "Systemd configurado. Rode wsl --shutdown no PowerShell."
+fi
 ```
 
-Saída esperada:
-
-```text
-systemd
-```
-
-Se aparecer outra coisa (por exemplo, `init`), ligue o systemd:
-
-```bash
-printf '[boot]\nsystemd=true\n' | sudo tee -a /etc/wsl.conf
-```
-
-Depois, no PowerShell, rode `wsl --shutdown`, espere uns 8 segundos e abra o Ubuntu de novo.
+Se a saída começar com `OK`, siga em frente. Se pedir o `wsl --shutdown`, rode-o no PowerShell, espere uns 8 segundos, abra o Ubuntu de novo e rode o bloco outra vez: agora deve aparecer `OK`.
 
 ### 3.4 Onde guardar os projetos
 
@@ -214,7 +208,7 @@ A saída deve conter `Hello from Docker!`.
 
 ### 4.3 Go
 
-O Go é a linguagem da API do projeto. Baixe o pacote oficial:
+O Go é a linguagem da API do projeto. Os blocos desta seção trabalham numa pasta temporária (`mktemp -d`), que o Linux apaga sozinho; o último bloco volta para a sua pasta pessoal (`cd ~`). Baixe o pacote oficial:
 
 <!-- teste: linux -->
 ```bash
@@ -245,6 +239,7 @@ sudo tar -C /usr/local -xzf "go1.27.4.linux-${ARCH}.tar.gz"
 echo 'export PATH="$PATH:/usr/local/go/bin:$HOME/go/bin"' >> ~/.profile
 source ~/.profile
 go version
+cd ~
 ```
 
 A última linha deve mostrar `go version go1.27.4`.
@@ -271,7 +266,7 @@ A versão deve ser 1.11 ou mais recente.
 
 ### 4.5 kubectl
 
-O kubectl é a linha de comando do Kubernetes. Baixe o binário e o checksum da mesma versão, confira e instale:
+O kubectl é a linha de comando do Kubernetes. O bloco baixa o binário e o checksum da mesma versão numa pasta temporária, confere, instala e volta para a sua pasta pessoal:
 
 <!-- teste: linux -->
 ```bash
@@ -283,6 +278,7 @@ curl -fsSLO "$URL/kubectl.sha256"
 echo "$(cat kubectl.sha256) *kubectl" | sha256sum --check
 sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
 kubectl version --client
+cd ~
 ```
 
 A conferência deve mostrar `kubectl: OK`.
@@ -300,7 +296,7 @@ k3d version
 
 ### 4.7 AWS CLI
 
-A AWS CLI é a linha de comando da AWS. O curso usa a versão 2:
+A AWS CLI é a linha de comando da AWS. O curso usa a versão 2. O bloco baixa o instalador numa pasta temporária e volta para a sua pasta pessoal no fim:
 
 <!-- teste: linux -->
 ```bash
@@ -310,13 +306,14 @@ curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-$(uname -m).zip" \
 unzip -q awscliv2.zip
 sudo ./aws/install
 aws --version
+cd ~
 ```
 
 A saída deve começar com `aws-cli/2`. Se a AWS CLI v2 já estava instalada, o `./aws/install` avisa e não muda nada.
 
 ### 4.8 AWS Emulator
 
-O AWS Emulator é um emulador local e gratuito da própria AWS, usado no Módulo 04 para testar o Terraform sem gastar. Baixe o pacote e a assinatura:
+O AWS Emulator é um emulador local e gratuito da própria AWS, usado no Módulo 04 para testar o Terraform sem gastar. Os blocos desta seção trabalham numa pasta temporária; o último volta para a sua pasta pessoal. Baixe o pacote e a assinatura:
 
 <!-- teste: linux -->
 ```bash
@@ -348,6 +345,7 @@ Instale e confira:
 ```bash
 sudo apt-get install -y "./$PKG"
 aws-emulator -v
+cd ~
 ```
 
 A saída deve mostrar `Version: 1.0.1111`.
@@ -386,13 +384,14 @@ brew install hashicorp/tap/terraform
 
 ### 5.3 AWS CLI
 
-Instalador oficial da AWS para macOS:
+Instalador oficial da AWS para macOS. O bloco baixa o pacote numa pasta temporária e volta para a sua pasta pessoal no fim:
 
 ```bash
 cd "$(mktemp -d)"
 curl -fsSL https://awscli.amazonaws.com/AWSCLIV2.pkg -o AWSCLIV2.pkg
 sudo installer -pkg ./AWSCLIV2.pkg -target /
 aws --version
+cd ~
 ```
 
 ### 5.4 Docker Desktop
@@ -414,7 +413,7 @@ No macOS, o AWS Emulator roda dentro do Docker. O passo a passo está no materia
 
 ### 6.1 Autor dos commits
 
-Configure o nome e o e-mail que aparecem nos seus commits:
+Configure o nome e o e-mail que aparecem nos seus commits. Troque os textos entre `<` e `>` antes de teclar Enter: edite num bloco de notas antes de colar, ou cole e corrija com as setas do teclado.
 
 ```bash
 git config --global user.name "<Seu Nome>"
@@ -423,14 +422,24 @@ git config --global user.email "<voce@exemplo.com>"
 
 ### 6.2 Projeto e make doctor
 
-Faça o fork de `dualitech/devops-anchor-app` na sua conta do GitHub (botão **Fork** na página do repositório). Depois, clone o seu fork e rode o diagnóstico:
+Faça o fork de `dualitech/devops-anchor-app` na sua conta do GitHub (botão **Fork** na página do repositório).
+
+Guarde o seu usuário do GitHub numa variável. Este é o único bloco que você edita: troque `<seu-usuario>` pelo seu usuário, sem os `<` `>`:
 
 ```bash
-git clone https://github.com/<seu-usuario>/devops-anchor-app.git \
-  ~/devops-anchor-app
+GITHUB_USER=<seu-usuario>
+```
+
+Agora copie o bloco abaixo inteiro, sem mudar nada. Ele vai para a sua pasta pessoal (`~`), clona o seu fork e roda o diagnóstico:
+
+```bash
+cd ~
+git clone "https://github.com/$GITHUB_USER/devops-anchor-app.git"
 cd ~/devops-anchor-app
 make doctor
 ```
+
+O projeto fica em `~/devops-anchor-app`. O `~` é a sua pasta pessoal no Linux (`/home/<seu-usuario-do-linux>`); para ver em que pasta o terminal está, rode `pwd`.
 
 O `make doctor` só lê a máquina; não instala nem altera nada. O resultado esperado termina com `Ambiente pronto`. Avisos (em amarelo) não impedem o curso; falhas (em vermelho) precisam ser corrigidas.
 
@@ -457,6 +466,36 @@ Ajuste o `.wslconfig` (seção 3.2) e rode `wsl --shutdown` no PowerShell.
 
 **Docker Desktop e Docker Engine no mesmo WSL**
 Use só um. Veja a seção 3.5.
+
+**`Duplicated config key 'boot.systemd' in /etc/wsl.conf` ao abrir o WSL**
+O trecho que liga o systemd foi acrescentado duas vezes ao `/etc/wsl.conf`. Veja o arquivo com os números das linhas:
+
+```bash
+cat -n /etc/wsl.conf
+```
+
+Apague a segunda ocorrência das linhas `[boot]` e `systemd=true`, trocando `<linha>` pelo número da linha do segundo `[boot]` mostrado acima:
+
+```bash
+sudo sed -i '<linha>,+1d' /etc/wsl.conf
+```
+
+Confira com `cat /etc/wsl.conf` que cada seção aparece uma vez só e, no PowerShell, rode `wsl --shutdown`.
+
+**Clonei o projeto no lugar errado**
+Acontece quando o `git clone` roda com o terminal numa pasta temporária, por exemplo depois de um bloco da seção 4. O `make doctor` avisa quando o projeto está fora da sua pasta pessoal. Para achar o clone:
+
+```bash
+find /tmp -maxdepth 2 -type d -name devops-anchor-app
+```
+
+Mova a pasta que aparecer para a sua pasta pessoal, trocando `<pasta>` pelo caminho mostrado:
+
+```bash
+mv <pasta> ~/devops-anchor-app
+```
+
+Se preferir, apague o clone errado e repita a seção 6.2.
 
 ---
 
