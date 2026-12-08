@@ -102,7 +102,10 @@ const tabela = (ls) => {
   return `<table><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table>`;
 };
 
+// Seção atual, para o link "copiar online" de cada bloco apontar para o título mais próximo.
+let secao = '';
 const render = (b) => {
+  if (b.t === 'h2' || b.t === 'h3') secao = ancora(b.v);
   switch (b.t) {
     case 'h2': {
       const [, n, resto] = b.v.match(/^(\d+)\.\s*(.*)$/) ?? [, '', b.v];
@@ -118,7 +121,9 @@ const render = (b) => {
     case 'code': {
       const classe = b.lang === 'text' ? 'saida' : b.lang === 'ini' ? 'arquivo' : 'comando';
       const rotulo = rotulos[b.lang] ?? 'Código';
-      return `<figure class="bloco ${classe}"><figcaption>${rotulo}</figcaption><pre><code>${esc(b.v)}</code></pre></figure>`;
+      // PDF não acessa a área de transferência: o link leva ao bloco no GitHub, que tem botão de copiar.
+      const copiar = classe === 'saida' ? '' : `<a class="copiar" href="${online}#${secao}">copiar online ↗</a>`;
+      return `<figure class="bloco ${classe}"><figcaption><span>${rotulo}</span>${copiar}</figcaption><pre><code>${esc(b.v)}</code></pre></figure>`;
     }
     case 'hr': return '';
   }
@@ -171,7 +176,8 @@ thead{display:table-header-group}
 th,td{border:.6pt solid #C9D2DD;padding:3.5pt 6pt;text-align:left;vertical-align:top}
 thead th{background:#EEF2F6;font-weight:700;color:#0B0F14}
 .bloco{margin:4pt 0 8pt;break-inside:avoid;border-radius:6pt;overflow:hidden;border:.6pt solid #C9D2DD}
-.bloco figcaption{font:700 7.5pt/1 "Ubuntu Sans","Ubuntu",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4pt 8pt}
+.bloco figcaption{display:flex;justify-content:space-between;align-items:center;font:700 7.5pt/1 "Ubuntu Sans","Ubuntu",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4pt 8pt}
+.bloco figcaption .copiar{color:inherit;text-decoration:none;letter-spacing:.02em;text-transform:none;font-weight:400;opacity:.85}
 .bloco pre{margin:0;padding:6pt 8pt 7pt;white-space:pre;overflow:hidden}
 .bloco pre code{display:block;background:none;padding:0;border-radius:0;font:400 8.2pt/1.45 "Ubuntu Sans Mono","Ubuntu Mono","DejaVu Sans Mono",monospace;font-variant-ligatures:none;hyphens:none}
 .comando{border-color:#0B0F14}
@@ -206,6 +212,8 @@ mkdirSync(dirname(saida), { recursive: true });
 writeFileSync(htmlSaida, html);
 execFileSync(chrome(), [
   '--headless', '--disable-gpu', '--no-sandbox', '--no-pdf-header-footer',
+  // Sem as tags de acessibilidade: com elas, alguns visualizadores juntam as linhas dos blocos ao copiar.
+  '--disable-pdf-tagging',
   '--generate-pdf-document-outline', `--print-to-pdf=${saida}`, `file://${htmlSaida}`,
 ], { stdio: ['ignore', 'ignore', 'pipe'] });
 console.log(`ok    ${saida}`);
