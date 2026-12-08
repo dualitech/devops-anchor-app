@@ -10,12 +10,17 @@ Você constrói, aula a aula, uma API de pagamentos em Go e leva o mesmo código
 
 1. **Faça um fork** deste repositório na sua conta do GitHub.
    > O fork de um repositório público é sempre público. Não commite dados pessoais, senhas, chaves ou tokens: tudo o que você enviar fica visível para qualquer pessoa.
-2. **Clone o seu fork.** No Windows, clone dentro do Linux do WSL (por exemplo, em `~/devops-anchor-app`), não em `/mnt/c/`: o acesso ao disco do Windows é bem mais lento.
+2. **Crie a sua chave SSH e cadastre no GitHub**, seguindo a seção 6.2 do [guia de instalação](docs/instalacao-manual.md#62-chave-ssh-no-github). No Debian, instale antes o mínimo: `sudo apt-get install -y git make openssh-client`.
+3. **Clone o seu fork por SSH** na sua pasta pessoal. No Windows, clone dentro do Linux do WSL, não em `/mnt/c/`: o acesso ao disco do Windows é bem mais lento. Troque `<seu-usuario>` no primeiro bloco e copie o segundo inteiro:
    ```bash
-   git clone git@github.com:<seu-usuario>/devops-anchor-app.git ~/devops-anchor-app
+   GITHUB_USER=<seu-usuario>
+   ```
+   ```bash
+   cd ~
+   git clone "git@github.com:$GITHUB_USER/devops-anchor-app.git"
    cd ~/devops-anchor-app
    ```
-3. **Instale as ferramentas** (Ubuntu ou Debian, inclusive no WSL2, e macOS com Homebrew):
+4. **Instale as ferramentas** (Ubuntu ou Debian, inclusive no WSL2, e macOS com Homebrew):
    ```bash
    scripts/setup/install-tools.sh --dry-run   # mostra o que seria feito
    scripts/setup/install-tools.sh             # instala, perguntando antes
@@ -23,7 +28,7 @@ Você constrói, aula a aula, uma API de pagamentos em Go e leva o mesmo código
    O script mantém o que já estiver instalado numa versão aceita, confere os checksums e assinaturas publicados e segue a documentação oficial de cada ferramenta. Alguns passos pedem a sua senha (`sudo`).
 
    **Prefere fazer à mão?** O [guia de instalação](docs/instalacao-manual.md) explica cada passo e traz os comandos prontos para copiar, inclusive a preparação do WSL2 no Windows. Ele instala as mesmas versões do script. O PDF do guia está no material de apoio da Aula 0.1 e nas [releases](https://github.com/dualitech/devops-anchor-app/releases).
-4. **Confira o ambiente:**
+5. **Confira o ambiente:**
    ```bash
    make doctor
    ```

@@ -25,7 +25,7 @@ Cada comando fica num bloco próprio, pronto para copiar e colar no terminal. Co
 
 **Requisitos:** computador com 8 GB de RAM ou mais (16 GB recomendados), internet e permissão de administrador. A instalação leva de 20 a 40 minutos, dependendo da conexão; o AWS Emulator sozinho baixa cerca de 290 MB.
 
-**Conta no GitHub e chave SSH:** são configuradas na Aula 0.2. Este guia não depende delas.
+**Conta no GitHub:** necessária na seção 6, para a chave SSH e o fork do projeto. Se ainda não tiver, crie uma gratuita em https://github.com/signup.
 
 ---
 
@@ -147,7 +147,8 @@ Atualiza a lista de pacotes e instala as ferramentas básicas:
 <!-- teste: linux -->
 ```bash
 sudo apt-get update
-sudo apt-get install -y ca-certificates curl gnupg unzip git make jq
+sudo apt-get install -y ca-certificates curl gnupg unzip git make jq \
+  openssh-client
 ```
 
 ### 4.2 Docker Engine
@@ -356,6 +357,8 @@ Agora siga para a seção 6.
 
 ## 5. macOS
 
+> **Ainda não testado num Mac.** Os passos desta seção seguem a documentação oficial de cada ferramenta, mas não foram testados num Mac. Se algo não funcionar, abra uma issue em https://github.com/dualitech/devops-anchor-app/issues ou escreva para suporte@dualitech.com.br, dizendo o passo, a mensagem de erro e a versão do macOS.
+
 No macOS, as ferramentas vêm pelo Homebrew e o Docker pelo Docker Desktop. O Homebrew instala a versão mais recente de cada ferramenta; o `make doctor` confere se ela atende ao mínimo do curso.
 
 ### 5.1 Ferramentas da Apple e Homebrew
@@ -420,7 +423,52 @@ git config --global user.name "<Seu Nome>"
 git config --global user.email "<voce@exemplo.com>"
 ```
 
-### 6.2 Projeto e make doctor
+### 6.2 Chave SSH no GitHub
+
+O curso usa SSH para falar com o GitHub: com a chave cadastrada, você clona e envia (`git push`) sem digitar usuário nem token. Os passos seguem a documentação do GitHub.
+
+Crie a chave. Troque o e-mail pelo mesmo da seção 6.1:
+
+```bash
+ssh-keygen -t ed25519 -C "<voce@exemplo.com>"
+```
+
+O comando faz três perguntas:
+- onde salvar a chave: tecle Enter para aceitar o lugar padrão (`~/.ssh/id_ed25519`). Se ele avisar que o arquivo já existe, responda `n` e use a chave que você já tem;
+- a senha da chave (*passphrase*), duas vezes. Crie uma senha e guarde-a: ela protege a chave se alguém tiver acesso ao seu computador. Os caracteres não aparecem enquanto você digita.
+
+Ligue o agente SSH, que guarda a senha da chave enquanto o terminal estiver aberto, e mostre a chave pública:
+
+```bash
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_ed25519
+cat ~/.ssh/id_ed25519.pub
+```
+
+O `ssh-add` pede a senha da chave. A última linha mostra a chave **pública**, que começa com `ssh-ed25519`: é ela que vai para o GitHub. O arquivo sem `.pub` é a chave privada; ela nunca sai do seu computador.
+
+Cadastre a chave no GitHub:
+1. Abra https://github.com/settings/keys e clique em **New SSH key**.
+2. Em **Title**, dê um nome que identifique o computador (por exemplo, `notebook-wsl`). Em **Key type**, deixe **Authentication Key**.
+3. Em **Key**, cole a linha inteira mostrada pelo `cat` e clique em **Add SSH key**.
+
+Teste a conexão:
+
+```bash
+ssh -T git@github.com
+```
+
+Na primeira vez, o terminal pergunta se você confia no servidor e mostra uma impressão digital. Confira se ela é a que o GitHub publica para chaves ED25519 e só então responda `yes`:
+
+```text
+SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU
+```
+
+A resposta esperada é `Hi <seu-usuario>! You've successfully authenticated, but GitHub does not provide shell access.` Ela confirma o acesso; a parte do "shell access" é normal.
+
+> **A cada terminal novo**, o agente começa vazio. Sem ele, o Git pede a senha da chave em cada `git push` ou `git pull`. Para digitar a senha uma vez só por terminal, rode de novo `eval "$(ssh-agent -s)"` e `ssh-add ~/.ssh/id_ed25519`.
+
+### 6.3 Projeto e make doctor
 
 Faça o fork de `dualitech/devops-anchor-app` na sua conta do GitHub (botão **Fork** na página do repositório).
 
@@ -430,11 +478,11 @@ Guarde o seu usuário do GitHub numa variável. Este é o único bloco que você
 GITHUB_USER=<seu-usuario>
 ```
 
-Agora copie o bloco abaixo inteiro, sem mudar nada. Ele vai para a sua pasta pessoal (`~`), clona o seu fork e roda o diagnóstico:
+Agora copie o bloco abaixo inteiro, sem mudar nada. Ele vai para a sua pasta pessoal (`~`), clona o seu fork por SSH e roda o diagnóstico:
 
 ```bash
 cd ~
-git clone "https://github.com/$GITHUB_USER/devops-anchor-app.git"
+git clone "git@github.com:$GITHUB_USER/devops-anchor-app.git"
 cd ~/devops-anchor-app
 make doctor
 ```
@@ -482,6 +530,22 @@ sudo sed -i '<linha>,+1d' /etc/wsl.conf
 
 Confira com `cat /etc/wsl.conf` que cada seção aparece uma vez só e, no PowerShell, rode `wsl --shutdown`.
 
+**`Permission denied (publickey)` no `ssh -T` ou no `git clone`**
+O GitHub não reconheceu a sua chave. Confira se a chave pública está em https://github.com/settings/keys e se o agente tem a chave carregada: `ssh-add -l` deve listar uma chave `ED25519`. Se disser que não há chaves, rode `eval "$(ssh-agent -s)"` e `ssh-add ~/.ssh/id_ed25519` e teste de novo.
+
+**`ssh: connect to host github.com port 22: Connection timed out`**
+A rede bloqueia a porta 22, comum em empresas e faculdades. O GitHub aceita SSH pela porta 443, no endereço `ssh.github.com`. Acrescente esta configuração e teste de novo:
+
+```bash
+printf 'Host github.com\nHostname ssh.github.com\nPort 443\nUser git\n' >> ~/.ssh/config
+ssh -T git@github.com
+```
+
+Na primeira conexão pela porta 443, o terminal pergunta de novo se você confia no servidor: confira a mesma impressão digital da seção 6.2 antes de responder `yes`.
+
+**O Git pede a senha da chave a cada comando**
+O agente SSH não está com a chave carregada neste terminal. Rode `eval "$(ssh-agent -s)"` e `ssh-add ~/.ssh/id_ed25519` (veja o aviso no fim da seção 6.2).
+
 **Clonei o projeto no lugar errado**
 Acontece quando o `git clone` roda com o terminal numa pasta temporária, por exemplo depois de um bloco da seção 4. O `make doctor` avisa quando o projeto está fora da sua pasta pessoal. Para achar o clone:
 
@@ -495,7 +559,10 @@ Mova a pasta que aparecer para a sua pasta pessoal, trocando `<pasta>` pelo cami
 mv <pasta> ~/devops-anchor-app
 ```
 
-Se preferir, apague o clone errado e repita a seção 6.2.
+Se preferir, apague o clone errado e repita a seção 6.3.
+
+**O problema não está aqui?**
+Abra uma issue em https://github.com/dualitech/devops-anchor-app/issues ou escreva para suporte@dualitech.com.br, com o passo do guia, a mensagem de erro completa e o seu sistema (Windows com WSL, Linux ou macOS). Não envie senhas, chaves ou tokens.
 
 ---
 
